@@ -248,13 +248,16 @@ class FresnelQPU(QPUHandler):
         if status == "ERROR":
             raise QPUException(
                 ErrorType.NONERESULT,
-                message="An error occured, check locally the Sequence before "
-                "submitting or contact the support.",
+                message="An error occured on the QPU, "
+                "check the sequence locally before submitting. "
+                "If the error persists, try changing the register/layout "
+                "or contact the support.",
             )
         elif status == "CANCELED":
             raise QPUException(
                 ErrorType.NONERESULT,
-                message="An error occured at the QPU level. "
+                message="The job was canceled on the QPU. "
+                "The job might have timed out at the scheduler level. "
                 "Try re-submitting Job or contact support.",
             )
         return job_info
