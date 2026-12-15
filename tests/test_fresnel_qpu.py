@@ -798,7 +798,7 @@ def test_execution_error(mock_get, mock_post, remote_fresnel, schedule_seq):
     # Simulate Sequence using Pulser Simulation
     _, seq = schedule_seq
     job_from_seq = IsingAQPU.convert_sequence_to_job(seq)
-    with pytest.raises(QPUException, match="An error occured,"):
+    with pytest.raises(QPUException, match="An error occured on the QPU."):
         qpu.submit(job_from_seq)
 
 
@@ -829,7 +829,9 @@ def test_execution_canceled(
     if meta_data is not None:
         job_from_seq.meta_data = {"qlmaas_job_id": "Job0"}
     with caplog.at_level(logging.WARNING if meta_data is None else logging.INFO):
-        with pytest.raises(QPUException, match="An error occured at the QPU"):
+        with pytest.raises(
+            QPUException, match="The job was canceled on the QPU itself."
+        ):
             qpu.submit(job_from_seq)
     assert (
         "Got QLMaaSJob: Job0"
@@ -1016,8 +1018,8 @@ def test_device_fetching_job_polling_errors(
     with pytest.raises(
         QPUException,
         match=(
-            "An error occured, check locally the Sequence"
-            + " before submitting or contact the support."
+            "An error occured on the QPU. Check your sequence and retry. "
+            "If the error persists, contact the support."
         ),
     ):
         fresnel_qpu._wait_job_results(job_response)
@@ -1025,7 +1027,7 @@ def test_device_fetching_job_polling_errors(
     qpu_behaviour = successes + [mocked_requests_get_error]
     mock_get.side_effect = SideEffect(*qpu_behaviour)
     with pytest.raises(
-        QPUException, match="An error occured, check locally the Sequence"
+        QPUException, match="An error occured on the QPU. Check your sequence"
     ):
         qpu.submit(job_from_seq)
     # But can get its specs
